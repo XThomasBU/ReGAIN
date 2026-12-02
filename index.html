@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seen, Forgotten, Regained: Label-Free Temporal Structure Recovery in MLLMs</title>
+  <meta name="description" content="ReGAIN: a label-free fine-tuning method that restores the temporal structure of an MLLM's vision encoder inside its language decoder, improving temporal reasoning across six MLLMs.">
+  <meta name="keywords" content="ReGAIN, multimodal LLM, MLLM, temporal reasoning, video understanding, CKA, Platonic Representation Hypothesis, self-supervised">
+  <meta property="og:title" content="Seen, Forgotten, Regained: Label-Free Temporal Structure Recovery in MLLMs">
+  <meta property="og:description" content="MLLMs see the order of events in their vision encoder, then partly forget it inside the LLM. ReGAIN restores it, without labels.">
+  <meta property="og:image" content="static/images/temp_fig1.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ============ sticky nav ============ -->
+<nav class="topnav" id="topnav" aria-label="Sections">
+  <div class="topnav-inner">
+    <a href="#top" class="topnav-brand">Re<b>GAIN</b></a>
+    <div class="topnav-links">
+      <a href="#video">Video</a>
+      <a href="#story">Overview</a>
+      <a href="#analysis">Finding</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#insights">Analysis</a>
+      <a href="#examples">Examples</a>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</nav>
+
+<!-- ============ hero ============ -->
+<header class="hero" id="top">
+  <!--art:hero--><div class="art-hero-wrap" aria-hidden="true"><svg class="art-hero l" viewBox="0 0 240 318" aria-hidden="true"><g transform="rotate(-6 115 120)"><rect x="61" y="11" width="110" height="260" rx="6" fill="#2b2622"/><rect x="63.5" y="14.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="164.5" y="14.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="63.5" y="46.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="164.5" y="46.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="63.5" y="78.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="164.5" y="78.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="63.5" y="110.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="164.5" y="110.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="63.5" y="142.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="164.5" y="142.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="63.5" y="174.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="164.5" y="174.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="63.5" y="206.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="164.5" y="206.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="63.5" y="238.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="164.5" y="238.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="63.5" y="270.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="164.5" y="270.0" width="4" height="3.6" rx="1" fill="#fff" opacity=".85"/><rect x="70" y="16" width="92" height="58" rx="4" fill="#fff"/><g opacity="1.0" fill="none" stroke="#2b2622" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="112.0,44.1 108.9,49.8 107.8,55.0"/><polyline points="112.0,44.1 115.1,49.8 116.2,55.0"/><polyline points="112.0,55.0 110.4,61.8 108.9,68.0"/><polyline points="112.0,55.0 113.6,61.8 115.1,68.0"/><line x1="112.0" y1="55.0" x2="112.0" y2="42.0" stroke="#f0a23b" stroke-width="3.4"/><circle cx="112.0" cy="35.2" r="5.7" fill="#fff"/><circle cx="113.4" cy="34.3" r="0.78" fill="#2b2622" stroke="none"/><circle cx="115.6" cy="34.3" r="0.78" fill="#2b2622" stroke="none"/><path d="M113.1 36.8 q 1.4 1.4 2.7 0" stroke-width="0.8"/><circle cx="116.9" cy="36.8" r="1.1" fill="#f0a23b" stroke="none" opacity=".4"/></g><text x="76" y="28" font-family="DM Sans, sans-serif" font-size="9" font-weight="600" fill="#2b2622">1</text><rect x="70" y="80" width="92" height="58" rx="4" fill="#fff"/><g opacity="1.0" fill="none" stroke="#2b2622" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="115.1,113.3 110.4,116.9 105.8,119.5"/><polyline points="115.1,113.3 112.0,118.0 107.8,121.6"/><polyline points="110.4,123.2 116.2,126.8 112.5,132.0"/><polyline points="110.4,123.2 117.7,127.3 115.1,132.0"/><line x1="110.4" y1="123.2" x2="116.2" y2="111.7" stroke="#f0a23b" stroke-width="3.4"/><circle cx="119.8" cy="106.0" r="5.7" fill="#fff"/><circle cx="121.2" cy="105.1" r="0.78" fill="#2b2622" stroke="none"/><circle cx="123.4" cy="105.1" r="0.78" fill="#2b2622" stroke="none"/><path d="M120.9 107.6 q 1.4 1.4 2.7 0" stroke-width="0.8"/><circle cx="124.7" cy="107.6" r="1.1" fill="#f0a23b" stroke="none" opacity=".4"/></g><text x="76" y="92" font-family="DM Sans, sans-serif" font-size="9" font-weight="600" fill="#2b2622">2</text><rect x="70" y="144" width="92" height="58" rx="4" fill="#fff"/><g opacity="1.0" fill="none" stroke="#2b2622" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="114.6,172.6 109.4,175.2 104.7,178.4"/><polyline points="114.6,172.6 111.0,176.8 106.8,180.4"/><polyline points="112.0,183.0 118.2,187.2 113.6,192.4"/><polyline points="112.0,183.0 119.3,188.2 115.1,192.9"/><line x1="112.0" y1="183.0" x2="115.6" y2="170.6" stroke="#f0a23b" stroke-width="3.4"/><circle cx="118.8" cy="163.8" r="5.7" fill="#fff"/><circle cx="120.1" cy="162.9" r="0.78" fill="#2b2622" stroke="none"/><circle cx="122.4" cy="162.9" r="0.78" fill="#2b2622" stroke="none"/><path d="M119.9 165.4 q 1.4 1.4 2.7 0" stroke-width="0.8"/><circle cx="123.6" cy="165.4" r="1.1" fill="#f0a23b" stroke="none" opacity=".4"/></g><text x="76" y="156" font-family="DM Sans, sans-serif" font-size="9" font-weight="600" fill="#2b2622">3</text><rect x="70" y="208" width="92" height="58" rx="4" fill="#fff"/><g opacity="1.0" fill="none" stroke="#2b2622" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="116.7,240.8 121.4,242.8 126.0,243.9"/><polyline points="116.7,240.8 120.3,243.9 124.5,245.4"/><polyline points="111.0,250.1 116.2,255.3 114.1,260.0"/><polyline points="111.0,250.1 118.2,255.3 117.7,260.0"/><line x1="111.0" y1="250.1" x2="117.2" y2="239.2" stroke="#f0a23b" stroke-width="3.4"/><circle cx="120.8" cy="233.5" r="5.7" fill="#fff"/><circle cx="122.2" cy="232.5" r="0.78" fill="#2b2622" stroke="none"/><circle cx="124.5" cy="232.5" r="0.78" fill="#2b2622" stroke="none"/><path d="M122.0 235.0 q 1.4 1.4 2.7 0" stroke-width="0.8"/><circle cx="125.7" cy="235.0" r="1.1" fill="#f0a23b" stroke="none" opacity=".4"/></g><text x="76" y="220" font-family="DM Sans, sans-serif" font-size="9" font-weight="600" fill="#2b2622">4</text></g><path d="M188 92 C 214 82, 232 70, 246 52" stroke="#2b2622" stroke-width="2" stroke-dasharray="1.5 6.5" fill="none" stroke-linecap="round"/><text x="118" y="312" text-anchor="middle" font-family="Caveat, cursive" font-size="22" fill="#2b2622">the video</text></svg><svg class="art-hero r" viewBox="0 0 240 300" aria-hidden="true"><path d="M-6 52 C 14 66, 34 74, 62 78" stroke="#2b2622" stroke-width="2" stroke-dasharray="1.5 6.5" fill="none" stroke-linecap="round"/><g transform="rotate(4 140 120)"><rect x="77.5" y="57.5" width="27" height="27" rx="4" fill="rgb(224,83,63)"/><rect x="107.5" y="57.5" width="27" height="27" rx="4" fill="rgb(236,151,139)"/><rect x="137.5" y="57.5" width="27" height="27" rx="4" fill="rgb(251,237,234)"/><rect x="167.5" y="57.5" width="27" height="27" rx="4" fill="rgb(214,226,243)"/><rect x="77.5" y="87.5" width="27" height="27" rx="4" fill="rgb(236,151,139)"/><rect x="107.5" y="87.5" width="27" height="27" rx="4" fill="rgb(224,83,63)"/><rect x="137.5" y="87.5" width="27" height="27" rx="4" fill="rgb(239,169,158)"/><rect x="167.5" y="87.5" width="27" height="27" rx="4" fill="rgb(255,255,253)"/><rect x="77.5" y="117.5" width="27" height="27" rx="4" fill="rgb(251,237,234)"/><rect x="107.5" y="117.5" width="27" height="27" rx="4" fill="rgb(239,169,158)"/><rect x="137.5" y="117.5" width="27" height="27" rx="4" fill="rgb(224,83,63)"/><rect x="167.5" y="117.5" width="27" height="27" rx="4" fill="rgb(237,160,148)"/><rect x="77.5" y="147.5" width="27" height="27" rx="4" fill="rgb(214,226,243)"/><rect x="107.5" y="147.5" width="27" height="27" rx="4" fill="rgb(255,255,253)"/><rect x="137.5" y="147.5" width="27" height="27" rx="4" fill="rgb(237,160,148)"/><rect x="167.5" y="147.5" width="27" height="27" rx="4" fill="rgb(224,83,63)"/><rect x="74" y="54" width="124" height="124" rx="7" fill="none" stroke="#2b2622" stroke-width="1.8"/><text x="91.0" y="47" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="600" fill="#2b2622">1</text><text x="66" y="74.5" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="600" fill="#2b2622">1</text><text x="121.0" y="47" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="600" fill="#2b2622">2</text><text x="66" y="104.5" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="600" fill="#2b2622">2</text><text x="151.0" y="47" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="600" fill="#2b2622">3</text><text x="66" y="134.5" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="600" fill="#2b2622">3</text><text x="181.0" y="47" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="600" fill="#2b2622">4</text><text x="66" y="164.5" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="600" fill="#2b2622">4</text></g><text x="140" y="224" text-anchor="middle" font-family="Caveat, cursive" font-size="18" fill="#2b2622">frame × frame</text><text x="140" y="262" text-anchor="middle" font-family="Caveat, cursive" font-size="22" fill="#f0a23b">its temporal structure</text></svg></div><!--/art:hero-->
+  <div class="wrap center">
+    <p class="logo-word anim">Re<b>GAIN</b></p>
+    <h1 class="paper-title anim anim-d1">
+      Seen, Forgotten, Regained:<br>
+      <em>Label-Free Temporal Structure Recovery in MLLMs</em>
+    </h1>
+
+    <p class="venue-banner anim anim-d1"><span><b>Re</b>storing <b>G</b>ram <b>A</b>lignment <b>IN</b> MLLMs</span></p>
+
+    <p class="authors anim anim-d2">
+      <a href="https://xavierohan.github.io" target="_blank" rel="noopener">Xavier Thomas</a><sup>1*</sup>,&ensp;
+      <a href="https://shramanpramanick.github.io" target="_blank" rel="noopener">Shraman Pramanick</a><sup>2</sup>,&ensp;
+      <a href="https://www.linkedin.com/in/hoang-nguyen-22843b1b2/" target="_blank" rel="noopener">Hoang Nguyen</a><sup>1</sup><br>
+      <a href="https://vsubhashini.github.io" target="_blank" rel="noopener">Subhashini Venugopalan</a><sup>3</sup>,&ensp;
+      <a href="https://makarandtapaswi.github.io" target="_blank" rel="noopener">Makarand Tapaswi</a><sup>4</sup>,&ensp;
+      <a href="https://deeptigp.github.io/" target="_blank" rel="noopener">Deepti Ghadiyaram</a><sup>1</sup>
+    </p>
+
+    <p class="affil anim anim-d2">
+      <sup>1</sup>Boston University &nbsp;·&nbsp;
+      <sup>2</sup>Adobe Research &nbsp;·&nbsp;
+      <sup>3</sup>Google Research &nbsp;·&nbsp;
+      <sup>4</sup>IIIT Hyderabad<br>
+      <sup>*</sup>Corresponding author
+    </p>
+
+    <div class="hero-links anim anim-d3">
+      <a href="static/files/ReGAIN_Full_Paper.pdf" target="_blank" rel="noopener" class="btn btn-primary">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+        Paper (PDF)
+      </a>
+      <a href="#video" class="btn btn-outline">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+        Video
+      </a>
+      <span class="btn btn-soon" title="Coming soon">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        arXiv <small>soon</small>
+      </span>
+      <span class="btn btn-soon" title="Coming soon">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        Code <small>soon</small>
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ video ============ -->
+<section id="video" style="padding-top:0">
+  <div class="wrap-wide" style="max-width:960px">
+    <div class="video-frame reveal">
+      <video controls preload="metadata" playsinline poster="static/images/explainer_poster.jpg">
+        <source src="ReGAIN_explainer.mp4" type="video/mp4">
+        Your browser does not support HTML5 video. <a href="ReGAIN_explainer.mp4">Download the explainer</a>.
+      </video>
+    </div>
+  </div>
+</section>
+
+<div class="frame-div" aria-hidden="true"></div>
+
+<!-- ============ TL;DR ============ -->
+<section>
+  <div class="wrap-wide">
+    <p class="kicker">In one sentence</p>
+    <p class="tldr reveal">
+      MLLMs <span class="c-seen">see</span> how a video unfolds in their vision encoder, then partly
+      <em class="c-forgot">forget</em> it inside the language model.
+      <span class="hl">ReGAIN restores it, using only the model's own vision encoder and no labels.</span>
+    </p>
+    <div class="stats reveal">
+      <div class="stat"><div class="stat-num">+<span data-count="7.2" data-dec="1">7.2</span><small>%</small></div>
+        <div class="stat-label"><b>TimeBlind I-Acc</b> on Molmo2-8B, the strictest temporal metric</div></div>
+      <div class="stat"><div class="stat-num"><span data-count="6" data-dec="0">6</span></div>
+        <div class="stat-label"><b>MLLMs from 4 families</b> improve, from 4B to 9B parameters</div></div>
+      <div class="stat"><div class="stat-num">~<span data-count="2" data-dec="0">2</span><small>&times;</small></div>
+        <div class="stat-label"><b>the gains of supervised fine-tuning</b> on the same videos (+6.8 vs. +3.5)</div></div>
+      <div class="stat"><div class="stat-num"><span data-count="0" data-dec="0">0</span></div>
+        <div class="stat-label"><b>labels or captions</b> needed. ReGAIN trains on raw videos only</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="frame-div" aria-hidden="true"></div>
+
+<!-- ============ the three acts (interactive) ============ -->
+<section id="story">
+  <div class="wrap-wide">
+    <p class="kicker">Motivation</p>
+    <h2 class="sec-title">Where does the <em>order of events</em> go?</h2>
+    <p class="sec-lede">Frame-to-frame similarity (the <strong>Gram matrix</strong>) inside Molmo2-4B.</p>
+
+    <div class="split reveal">
+    <div class="quiz-row">
+      <video src="static/videos/timeblind_jump.mp4" autoplay muted loop playsinline preload="auto"></video>
+      <div class="quiz-body">
+        <p class="q"><span class="tag">TimeBlind question</span>In the video, how does the first person's jump distance compare to the second person's?</p>
+        <div class="opts" id="opts">
+          <div class="opt pick-right" id="optA"><b>A</b>The first person jumps farther than the second.<span class="pick-tag r">Molmo2-4B + ReGAIN ✓</span></div>
+          <div class="opt pick-wrong" id="optB"><b>B</b>The first person doesn't jump as far as the second.<span class="pick-tag w">Molmo2-4B ✗</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="viewer">
+        <div class="stepper" role="tablist">
+          <button class="step on" data-k="seen" role="tab"><span class="n">01</span><span class="t">Seen</span><span class="s">by the vision encoder</span><span class="bar"></span></button>
+          <button class="step" data-k="forgot" role="tab"><span class="n">02</span><span class="t">Forgotten</span><span class="s">inside the LLM</span><span class="bar"></span></button>
+          <button class="step" data-k="regain" role="tab"><span class="n">03</span><span class="t">Regained</span><span class="s">after ReGAIN</span><span class="bar"></span></button>
+        </div>
+        <div class="gram-panel">
+          <div class="gram-box">
+            <div class="gram-wrap" id="gram">
+              <img class="on" data-k="seen" src="static/images/gram/vision.png" alt="Gram matrix of the vision encoder">
+              <img data-k="forgot" src="static/images/gram/frozen.png" alt="Gram matrix at LLM layer 21 of the baseline model">
+              <img data-k="regain" src="static/images/gram/regain.png" alt="Gram matrix at LLM layer 21 after ReGAIN">
+              <div class="cmp-before" id="cmpBefore"><img src="static/images/gram/frozen.png" alt=""></div>
+              <div class="gram-row" id="gRow"></div><div class="gram-col" id="gCol"></div>
+              <div class="gram-cross" id="gCross"></div>
+              <span class="cmp-lbl l">before</span><span class="cmp-lbl r">after</span>
+              <div class="cmp-handle" id="cmpHandle" role="slider" aria-label="Compare before and after" tabindex="0"><span>‹ ›</span></div>
+            </div>
+            <div class="gram-axis"><span>frame 0</span><span>frame 15</span></div>
+            <div class="colorbar"><img src="static/images/gram/colorbar.png" alt=""><div><span>−1 dissimilar</span><span>0</span><span>similar +1</span></div></div>
+          </div>
+          <div class="gram-side">
+            <h4 id="gWhoK">Representation</h4>
+            <p class="gram-where" id="gWho">Vision encoder, final layer</p>
+            <div class="meter">
+              <div class="meter-top">CKA with vision encoder</div>
+              <div class="meter-val" id="gCka">1.00</div>
+              <div class="meter-track"><div class="meter-fill" id="gFill"></div></div>
+            </div>
+            <p class="gram-desc" id="gDesc"></p>
+            <div class="hover-pair" id="hoverPair">
+              <span class="lbl" id="hpLbl"></span>
+              <div class="imgs"><img id="hpA" alt=""><img id="hpB" alt=""></div>
+            </div>
+          </div>
+        </div>
+        
+    </div>
+    </div>
+  </div>
+</section>
+
+<div class="frame-div" aria-hidden="true"></div>
+
+<!-- ============ abstract ============ -->
+<section>
+  <div class="wrap center">
+    <h2 class="sec-title sm">Abstract</h2>
+    <div class="abstract-body reveal">
+      <p>Shown two videos with the same content but different temporal structure, Multimodal LLMs (MLLMs) struggle to tell them apart. Motivated by the <strong>Platonic Representation Hypothesis</strong>, we ask whether the temporal information captured by the vision encoder is preserved through all layers of the language decoder. We measure the alignment between the visual representations of the MLLM's vision encoder and its language decoder, and find that the alignment is weak, especially in the decoder's middle layers.</p>
+      <p>We then test whether increasing this alignment improves temporal reasoning, and propose <strong>ReGAIN</strong>, a self-supervised fine-tuning method that requires no architectural changes. Across six MLLMs, it yields gains of up to <strong>+7.2%</strong> on the TimeBlind benchmark and an average gain of <strong>+4.4%</strong> across five benchmarks on Molmo2-4B. Without using any labels, it nearly doubles the gains of supervised fine-tuning on the same videos, and further improves models already post-trained for temporal understanding. These results suggest that the Platonic Representation Hypothesis can be a practical lever for improving reasoning in MLLMs.</p>
+    </div>
+  </div>
+</section>
+
+<div class="frame-div" aria-hidden="true"></div>
+
+<!-- ============ analysis: CKA ============ -->
+<section id="analysis">
+  <div class="wrap-wide">
+    <p class="kicker forgot">Finding</p>
+    <h2 class="sec-title">Temporal structure <em>fades</em> inside the LLM</h2>
+    <p class="sec-lede">Vision encoder vs. each LLM layer, measured with <strong>CKA</strong>.</p>
+
+    <div class="pipeline reveal">
+      <div class="pip">
+        <div class="pfig pf-frames">
+          <img src="static/images/frames/jump_0.jpg" alt=""><img src="static/images/frames/jump_2.jpg" alt="">
+          <img src="static/images/frames/jump_4.jpg" alt=""><img src="static/images/frames/jump_7.jpg" alt="">
+          <span class="pf-tag">T = 16 frames</span>
+        </div>
+        <div class="pip-num">01</div>
+        <h3>Sample frames</h3><p>16 per video.</p>
+      </div>
+      <div class="pip">
+        <div class="pfig pf-vec" id="pfVec">
+          <div class="pf-vec-rows"></div>
+          <div class="pf-legend"><span><i class="sw seen"></i>vision encoder</span><span><i class="sw llm"></i>LLM layer</span></div>
+        </div>
+        <div class="pip-num">02</div>
+        <h3>One vector per frame</h3><p>From the vision encoder and from each LLM layer.</p>
+      </div>
+      <div class="pip">
+        <div class="pfig pf-gram">
+          <div class="pf-gram-grid">
+            <span></span>
+            <div class="pf-axis top"><img src="static/images/frames/jump_0.jpg" alt=""><img src="static/images/frames/jump_3.jpg" alt=""><img src="static/images/frames/jump_5.jpg" alt=""><img src="static/images/frames/jump_7.jpg" alt=""></div>
+            <div class="pf-axis left"><img src="static/images/frames/jump_0.jpg" alt=""><img src="static/images/frames/jump_3.jpg" alt=""><img src="static/images/frames/jump_5.jpg" alt=""><img src="static/images/frames/jump_7.jpg" alt=""></div>
+            <div class="pf-mat"><img src="static/images/gram/vision.png" alt="Vision encoder Gram matrix"><i class="pf-ph" style="--a:0;--b:4"></i><i class="pf-ph" style="--a:4;--b:8"></i><i class="pf-ph" style="--a:8;--b:12"></i><i class="pf-ph" style="--a:12;--b:16"></i></div>
+          </div>
+          <span class="pf-tag">start · jump · landing · jump</span>
+        </div>
+        <div class="pip-num">03</div>
+        <h3>Frame-to-frame similarity</h3><p>Blocks = moments of the video.</p>
+      </div>
+      <div class="pip">
+        <div class="pfig pf-cka">
+          <div class="pf-pair">
+            <figure><img src="static/images/gram/vision.png" alt=""><figcaption>vision encoder</figcaption></figure>
+            <span class="pf-vs">vs</span>
+            <figure><img src="static/images/gram/frozen.png" alt=""><figcaption>LLM layer 21</figcaption></figure>
+          </div>
+          <div class="pf-score">
+            <div class="pf-score-top"><span>CKA</span><b>0.27</b></div>
+            <div class="pf-score-track"><div class="pf-score-fill"></div><i style="left:100%"></i></div>
+            <div class="pf-score-ends"><span>0 · unrelated</span><span>1 · identical</span></div>
+          </div>
+        </div>
+        <div class="pip-num">04</div>
+        <h3>Compare with CKA</h3><p>1 = structure fully kept.</p>
+      </div>
+    </div>
+
+    <div class="finding-row reveal">
+      <div>
+        <div class="tabs" data-tabs="cka">
+          <button class="tab on" data-t="layers">Across LLM layers</button>
+          <button class="tab" data-t="imgvid">Videos vs. images</button>
+        </div>
+        <div class="tab-panel on" data-p="cka:layers">
+          <div class="figure-wrap" style="margin-top:1rem"><div class="fig-card"><img class="zoomable" src="static/images/cka_by_layer.png" alt="CKA between the vision encoder and each LLM layer, for four MLLMs" loading="lazy"></div>
+            <p class="figure-cap"><strong>CKA per LLM layer</strong> · 1,000 held-out videos</p></div>
+        </div>
+        <div class="tab-panel" data-p="cka:imgvid">
+          <div class="iv-set">
+            <div class="iv-card vid">
+              <span class="iv-k">Video</span>
+              <div class="iv-th film"><img src="static/images/frames/jump_0.jpg" alt=""><img src="static/images/frames/jump_2.jpg" alt=""><img src="static/images/frames/jump_4.jpg" alt=""><img src="static/images/frames/jump_7.jpg" alt=""></div>
+              <p>16 frames of <b>one clip</b>: neighbours look alike, order matters</p>
+            </div>
+            <span class="iv-vs">vs</span>
+            <div class="iv-card img">
+              <span class="iv-k">Images</span>
+              <div class="iv-th loose"><img src="static/images/grounding/coffee/f07.jpg" alt=""><img src="static/images/frames/jump_3.jpg" alt=""><img src="static/images/grounding/pantry/f11.jpg" alt=""><img src="static/images/grounding/coffee/f14.jpg" alt=""></div>
+              <p>16 <b>unrelated images</b>: no order at all</p>
+            </div>
+          </div>
+          <div class="figure-wrap" style="margin-top:.9rem"><div class="fig-card">
+            <div class="iv-plot">
+              <img class="zoomable" src="static/images/cka_image_video_subsets.png" alt="CKA for videos versus images" loading="lazy">
+            </div>
+          </div>
+            <p class="figure-cap"><strong>Solid = images (MMMU), dashed = video frames.</strong> The LLM keeps how <em>images</em> relate, but loses how a video's <em>frames</em> relate.</p></div>
+        </div>
+      </div>
+      <div class="callouts">
+        <div class="callout forgot"><div class="big">0.29</div><p>Molmo2-4B, <strong>layer 21</strong> of 36</p></div>
+        <div class="callout forgot"><div class="big">0.97 → 0.75</div><p>Qwen3.5-9B dips in the <strong>middle layers</strong></p></div>
+        <div class="callout seen"><div class="big">0.81 – 0.93</div><p>Unrelated <strong>images</strong> stay aligned (Molmo2-4B), unlike the 0.29 for video frames</p></div>
+        <p class="callout-sum">The order of events is <span class="hl">seen by the vision encoder, but partly forgotten within the LLM.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="frame-div" aria-hidden="true"></div>
+
+<!-- ============ method ============ -->
+<section id="method">
+  <div class="wrap-wide">
+    <p class="kicker regain">Method</p>
+    <h2 class="sec-title">ReGAIN: restore it, then <em>use</em> it</h2>
+    <p class="sec-lede">Three ingredients, all from the video itself.</p>
+    <p class="no-need"><s>labels</s><s>Q&amp;A pairs</s><s>rewards</s><span>none needed</span></p>
+
+    <div class="m-grid">
+      <div class="m-card align reveal">
+        <div class="m-head"><span class="m-num">①</span><h3>Restore it</h3><span class="m-badge a">alignment loss</span></div>
+        <div class="m-grams">
+          <figure class="ref"><img src="static/images/gram/vision.png" alt="Vision encoder Gram matrix"><figcaption>Vision encoder<b>the reference</b></figcaption></figure>
+          <div class="m-ba">
+            <figure><img src="static/images/gram/frozen.png" alt="Layer 21 before"><figcaption>Layer 21<b class="c-forgot">before</b></figcaption></figure>
+            <span class="m-arrow" aria-hidden="true"><svg viewBox="0 0 32 12"><path d="M0 6h28M23 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <figure><img src="static/images/gram/regain.png" alt="Layer 21 after ReGAIN"><figcaption>Layer 21<b class="c-regain">after</b></figcaption></figure>
+          </div>
+        </div>
+        <p class="m-cap">The middle layers (20–22) are pulled back toward the vision encoder's pattern.</p>
+      </div>
+
+      <div class="m-card order reveal">
+        <div class="m-head"><span class="m-num">②</span><h3>Use it</h3><span class="m-badge o">order loss</span></div>
+        <div class="ord">
+          <div class="ord-rows">
+            <div class="ord-row o"><span class="ord-name">Original</span><div class="ord-frames"><span class="fr" data-n="1"><img src="static/images/frames/jump_0.jpg" alt=""></span><span class="fr" data-n="2"><img src="static/images/frames/jump_1.jpg" alt=""></span><span class="fr" data-n="3"><img src="static/images/frames/jump_3.jpg" alt=""></span><span class="fr" data-n="4"><img src="static/images/frames/jump_4.jpg" alt=""></span><span class="fr" data-n="5"><img src="static/images/frames/jump_5.jpg" alt=""></span><span class="fr" data-n="6"><img src="static/images/frames/jump_7.jpg" alt=""></span></div><i class="ord-dot o"></i></div>
+            <div class="ord-row pos"><span class="ord-name">One frame dropped <em class="pos">same order</em></span><div class="ord-frames"><span class="fr" data-n="1"><img src="static/images/frames/jump_0.jpg" alt=""></span><span class="fr" data-n="2"><img src="static/images/frames/jump_1.jpg" alt=""></span><span class="gap" data-n="3"></span><span class="fr" data-n="4"><img src="static/images/frames/jump_4.jpg" alt=""></span><span class="fr" data-n="5"><img src="static/images/frames/jump_5.jpg" alt=""></span><span class="fr" data-n="6"><img src="static/images/frames/jump_7.jpg" alt=""></span></div><i class="ord-dot pos"></i></div>
+            <div class="ord-row neg"><span class="ord-name">Reversed <em class="neg">new order</em></span><div class="ord-frames"><span class="fr" data-n="6"><img src="static/images/frames/jump_7.jpg" alt=""></span><span class="fr" data-n="5"><img src="static/images/frames/jump_5.jpg" alt=""></span><span class="fr" data-n="4"><img src="static/images/frames/jump_4.jpg" alt=""></span><span class="fr" data-n="3"><img src="static/images/frames/jump_3.jpg" alt=""></span><span class="fr" data-n="2"><img src="static/images/frames/jump_1.jpg" alt=""></span><span class="fr" data-n="1"><img src="static/images/frames/jump_0.jpg" alt=""></span></div><i class="ord-dot neg"></i></div>
+            <div class="ord-row neg"><span class="ord-name">Shuffled <em class="neg">new order</em></span><div class="ord-frames"><span class="fr" data-n="3"><img src="static/images/frames/jump_3.jpg" alt=""></span><span class="fr" data-n="1"><img src="static/images/frames/jump_0.jpg" alt=""></span><span class="fr" data-n="6"><img src="static/images/frames/jump_7.jpg" alt=""></span><span class="fr" data-n="2"><img src="static/images/frames/jump_1.jpg" alt=""></span><span class="fr" data-n="5"><img src="static/images/frames/jump_5.jpg" alt=""></span><span class="fr" data-n="4"><img src="static/images/frames/jump_4.jpg" alt=""></span></div><i class="ord-dot neg"></i></div>
+          </div>
+          <div class="ord-space">
+            <div class="tabs sm" id="ordTabs"><button class="tab on" data-s="before">Before training</button><button class="tab" data-s="after">After ReGAIN</button></div>
+            <svg viewBox="0 0 300 210" id="ordSvg" aria-label="Final token representation space">
+              <ellipse cx="150" cy="105" rx="142" ry="98" fill="#fafaf9" stroke="rgba(26,23,20,.1)"/>
+              <line class="ln pos" x1="150" y1="105" x2="150" y2="105"/>
+              <line class="ln rev" x1="150" y1="105" x2="150" y2="105"/>
+              <line class="ln shuf" x1="150" y1="105" x2="150" y2="105"/>
+              <g class="tk pos"><circle r="9"/><text dy="-14">dropped</text><text class="v" dy="24"></text></g>
+              <g class="tk rev"><circle r="9"/><text dy="-14">reversed</text><text class="v" dy="24"></text></g>
+              <g class="tk shuf"><circle r="9"/><text dy="-14">shuffled</text><text class="v" dy="24"></text></g>
+              <g class="tk o" transform="translate(150 105)"><circle r="10"/><text dx="-30" dy="4">original</text></g>
+              <text class="ord-verdict" id="ordVerdict" x="150" y="200" text-anchor="middle"></text>
+            </svg>
+            <p class="m-cap">The model's summary of the video (final token). Same order → close. New order → pushed away.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-card m-keep reveal">
+        <div class="m-head"><span class="m-num">③</span><h3>Keep its language</h3><span class="m-badge k">KL term</span></div>
+        <div class="nw">
+          <p class="nw-cap"><span class="nw-tag">its own caption</span>“Two people jump, one after <span class="nw-blank">?</span>”</p>
+          <div class="nw-list">
+            <div class="nw-row"><span class="nw-w">the</span><div class="nw-bars"><i class="b" style="width:92%"></i><i class="r" style="width:88%"></i></div></div>
+            <div class="nw-row"><span class="nw-w">another</span><div class="nw-bars"><i class="b" style="width:54%"></i><i class="r" style="width:58%"></i></div></div>
+            <div class="nw-row"><span class="nw-w">her</span><div class="nw-bars"><i class="b" style="width:30%"></i><i class="r" style="width:30%"></i></div></div>
+            <div class="nw-row"><span class="nw-w">him</span><div class="nw-bars"><i class="b" style="width:16%"></i><i class="r" style="width:16%"></i></div></div>
+          </div>
+          <div class="nw-legend"><span><i class="b"></i>original model</span><span><i class="r"></i>after ReGAIN</span><span class="nw-ill">illustration</span></div>
+        </div>
+        <p class="m-cap">It keeps guessing the same next words as before, so its answers don't drift.</p>
+      </div>
+    </div>
+
+    <div class="impl reveal">
+      <div><b>52k</b>unlabeled videos</div>
+      <div><b>16</b>frames per video</div>
+      <div><b>LoRA</b>on the LLM only</div>
+    </div>
+  </div>
+</section>
+
+<div class="frame-div" aria-hidden="true"></div>
+
+<!-- ============ results ============ -->
+<section id="results">
+  <div class="wrap-wide">
+    <p class="kicker regain">Results</p>
+    <h2 class="sec-title">Consistent gains across <em>six</em> MLLMs</h2>
+    <p class="sec-lede">Five temporal benchmarks · four model families.</p>
+
+    <div class="chart-card reveal">
+      <div class="chart-toolbar">
+        <div class="tabs" id="metricTabs"></div>
+        <div class="legend">
+          <span><i class="lg-sq" style="background:#d9d4cc"></i>Before</span>
+          <span><i class="lg-sq" style="background:var(--accent)"></i>+ ReGAIN</span>
+          <span><i class="lg-dash"></i>Random chance</span>
+        </div>
+      </div>
+      <div class="chart-body">
+        <div id="dumbbell"></div>
+      </div>
+      <div class="db-refs" id="dbRefs"></div>
+    </div>
+    <p class="figure-cap" id="metricNote"></p>
+
+    <details class="full-table">
+      <summary class="btn btn-outline">Show the full results table</summary>
+      <div class="table-scroll"><table class="rt" id="fullTable"></table></div>
+      <p class="small-note"><sup style="color:var(--forgot)">†</sup> Trained with ground-truth question–answer pairs. Visual Jigsaw and ReGAIN use no labels. Shaded rows are ReGAIN, with gains over the row above.</p>
+    </details>
+  </div>
+</section>
+
+<div class="frame-div" aria-hidden="true"></div>
+
+<!-- ============ insights ============ -->
+<section id="insights">
+  <div class="wrap-wide">
+    <p class="kicker">Analysis</p>
+    <h2 class="sec-title">What makes it <em>work</em>?</h2>
+    <p class="sec-lede">Molmo2-4B · gains in TimeBlind I-Acc and Vinoground Group.</p>
+
+    <div class="ana-grid">
+      <div class="card span2 sft reveal">
+        <p class="q-head">Is it just more data? <em>No.</em></p>
+        <div class="sft-grid">
+          <div class="sft-p sup">
+            <div class="sft-k"><i></i>Supervised fine-tuning</div>
+            <div class="sft-row">
+              <div class="sft-vid"><video src="static/videos/cia_open_fridge.mp4" poster="static/images/cia_open_fridge.jpg" autoplay muted loop playsinline preload="metadata"></video><span>training video</span></div>
+              <div class="sft-qa">
+                <span class="sft-tag">Question</span>
+                <p class="sft-qt">What is the person in the video doing?</p>
+                <p class="sft-o">A: opening a refrigerator</p>
+                <p class="sft-o">B: closing a refrigerator</p>
+                <span class="sft-tag lab">Label</span>
+                <div class="sft-ans">Answer: A <b>✓</b></div>
+              </div>
+            </div>
+            <div class="sft-gain"><div><b>+3.5</b><span>TimeBlind I-Acc</span></div><div><b>+1.6</b><span>Vinoground Group</span></div></div>
+          </div>
+          <div class="sft-p ours">
+            <div class="sft-k"><i></i>ReGAIN <span class="sft-only">video only</span></div>
+            <div class="sft-row">
+              <div class="sft-vid"><video src="static/videos/cia_open_fridge.mp4" poster="static/images/cia_open_fridge.jpg" autoplay muted loop playsinline preload="metadata"></video><span>same video</span></div>
+              <div class="sft-qa struck">
+                <span class="sft-tag">Question</span>
+                <p class="sft-qt"><s>What is the person in the video doing?</s></p>
+                <p class="sft-o"><s>A: opening a refrigerator</s></p>
+                <p class="sft-o"><s>B: closing a refrigerator</s></p>
+                <span class="sft-tag lab">Label</span>
+                <div class="sft-ans"><s>Answer: A</s></div>
+                <p class="sft-none">no question, no label</p>
+              </div>
+            </div>
+            <div class="sft-gain"><div><b>+6.8</b><span>TimeBlind I-Acc</span></div><div><b>+6.4</b><span>Vinoground Group</span></div><em class="sft-x">1.9×</em></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card span2 reveal">
+        <div class="ab-head">
+          <div class="tabs" id="abTabs">
+            <button class="tab on" data-ab="data">Labels vs. no labels</button>
+            <button class="tab" data-ab="obj">Both objectives?</button>
+            <button class="tab" data-ab="ref">Which reference?</button>
+            <button class="tab" data-ab="layers">Which layers?</button>
+          </div>
+          <div class="bar-legend"><span><i style="background:var(--accent)"></i>TimeBlind I-Acc</span><span><i style="background:var(--sand)"></i>Vinoground Group</span></div>
+        </div>
+        <div class="bars" id="abBars"></div>
+        <p class="ab-note" id="abNote"></p>
+      </div>
+
+      <div class="card span2 probe reveal">
+        <p class="q-head">The order of events becomes <em>decodable</em> inside the LLM</p>
+        <p class="probe-sub">Chiral pairs: the same action and its reverse in time.</p>
+        <div class="probe-grid">
+          <div class="ch-grid">
+            <div class="ch-pair">
+              <figure class="ch-a"><video src="static/videos/cia_open_fridge.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>opening a fridge</figcaption></figure>
+              <span class="ch-x" aria-hidden="true"><svg viewBox="0 0 40 14"><path d="M2 7h36M7 2L2 7l5 5M33 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <figure class="ch-b"><video src="static/videos/cia_close_fridge.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>closing a fridge</figcaption></figure>
+              <span class="ch-ds">Charades</span>
+            </div>
+            <div class="ch-pair">
+              <figure class="ch-a"><video src="static/videos/cia/stand_up.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>standing up</figcaption></figure>
+              <span class="ch-x" aria-hidden="true"><svg viewBox="0 0 40 14"><path d="M2 7h36M7 2L2 7l5 5M33 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <figure class="ch-b"><video src="static/videos/cia/sit_down.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>sitting down</figcaption></figure>
+              <span class="ch-ds">Charades</span>
+            </div>
+            <div class="ch-pair">
+              <figure class="ch-a"><video src="static/videos/cia/push_lr.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>pushing left → right</figcaption></figure>
+              <span class="ch-x" aria-hidden="true"><svg viewBox="0 0 40 14"><path d="M2 7h36M7 2L2 7l5 5M33 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <figure class="ch-b"><video src="static/videos/cia/push_rl.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>pushing right → left</figcaption></figure>
+              <span class="ch-ds">SSv2</span>
+            </div>
+            <div class="ch-pair">
+              <figure class="ch-a"><video src="static/videos/cia/fold.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>folding</figcaption></figure>
+              <span class="ch-x" aria-hidden="true"><svg viewBox="0 0 40 14"><path d="M2 7h36M7 2L2 7l5 5M33 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <figure class="ch-b"><video src="static/videos/cia/unfold.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>unfolding</figcaption></figure>
+              <span class="ch-ds">SSv2</span>
+            </div>
+          </div>
+          <div class="probe-res">
+            <div class="probe-nums">
+              <div><span>SSv2</span><b>77.0 → 85.0</b></div>
+              <div><span>Charades</span><b>63.9 → 70.7</b></div>
+            </div>
+            <p class="probe-cap">Linear-probe accuracy at layer 21, before → after ReGAIN</p>
+            <img class="zoomable" src="static/images/linear_probe.png" alt="Linear probe accuracy per LLM layer" loading="lazy">
+          </div>
+        </div>
+      </div>
+
+      <div class="card span2 vi reveal">
+        <p class="q-head">Biggest gains on <em>temporal</em> questions and short videos</p>
+        <p>Temporal questions: <strong>17.6 → 25.7</strong></p>
+        <img class="zoomable" src="static/images/video_index_native.png" alt="Video-Index accuracy by category and duration" loading="lazy">
+      </div>
+
+      <div class="card span2 reveal">
+        <p class="q-head">General understanding is <em>preserved</em></p>
+        
+        <div class="keep">
+          <div><div class="bm">Video-MME</div><div class="vals">70.0<span class="arrow">→</span>69.9</div><div class="d">−0.1</div></div>
+          <div><div class="bm">MMMU</div><div class="vals">51.1<span class="arrow">→</span>51.0</div><div class="d">−0.1</div></div>
+          <div><div class="bm">DREAM-1K F1</div><div class="vals">26.2<span class="arrow">→</span>26.5</div><div class="d c-regain">+0.3</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="frame-div" aria-hidden="true"></div>
+
+<!-- ============ examples ============ -->
+<section id="examples">
+  <div class="wrap-wide">
+    <p class="kicker regain">Examples</p>
+    <h2 class="sec-title">Getting the <em>order</em> right</h2>
+    <p class="sec-lede">Vinoground: same events, which order?</p>
+    <div class="figure-wrap reveal" style="margin-top:0">
+      <div class="fig-card"><img class="zoomable" src="static/images/qual.jpg" alt="Qualitative results on Vinoground" loading="lazy"></div>
+      
+    </div>
+
+    <h2 class="sec-title sm" style="margin-top:4rem">Finding <em>when</em> it happened</h2>
+    <p class="sec-lede">S-EMBER grounding · hover a bar.</p>
+    <div id="grounding"></div>
+  </div>
+</section>
+
+<footer>
+  Boston University · 2026 · Contact: <a href="https://xavierohan.github.io" target="_blank" rel="noopener">xavierohan.github.io</a>
+</footer>
+
+<div class="lightbox" id="lightbox"><img alt=""></div>
+
+<script src="static/js/main.js"></script>
+</body>
+</html>
