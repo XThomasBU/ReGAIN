@@ -1068,3 +1068,7 @@ h2.sec-title::after { background: var(--rule-2) !important; height: 1.5px; width
 /* Paper button: plain, same as the other outline buttons */
 .btn-primary { background: transparent; color: var(--ink); border-color: var(--rule-2); }
 .btn-primary:hover { background: var(--bg-soft); color: var(--ink); border-color: var(--ink-3); }
+
+/* slightly larger authors + affiliations */
+.authors { font-size: 1.02rem; }
+.affil { font-size: .9rem; }
