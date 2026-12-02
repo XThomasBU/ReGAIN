@@ -1072,3 +1072,34 @@ h2.sec-title::after { background: var(--rule-2) !important; height: 1.5px; width
 /* slightly larger authors + affiliations */
 .authors { font-size: 1.02rem; }
 .affil { font-size: .9rem; }
+
+/* 04: "original" point in the final-token space is hollow, not filled black */
+.tk.o circle { fill: #fff; stroke: var(--ink); stroke-width: 2.5; }
+
+/* =====================================================================
+   Phone-only fixes (≤ 640px). Nothing here applies on laptop/desktop.
+   ===================================================================== */
+@media (max-width: 640px) {
+  /* 07 · grounding timelines use the full width */
+  .ground { padding: 1.1rem 1rem; }
+  .ground-head { flex-direction: column; gap: .4rem; }
+  .ground-meta { text-align: left; }
+  .ground .tl { --tl-l: 0px; --tl-r: 0px; }
+  .ground .tl-frames, .ground .tl-axis { margin-left: 0; margin-right: 0; }
+  .ground .tl-frames { grid-template-columns: repeat(8, 1fr); }
+  .ground .tl-frames img:nth-child(odd) { display: none; }
+  .ground .tl-track { grid-template-columns: 1fr; row-gap: .2rem; height: auto; margin-top: .35rem; }
+  .ground .tl-label { text-align: left; grid-column: 1; }
+  .ground .tl-bar { grid-column: 1; height: 24px; }
+  .ground .tl-ans { grid-column: 1; }
+  .ground-foot { grid-template-columns: 1fr; }
+  .gt-media { justify-content: flex-start; }
+  .gt-media video, .gt-media img { height: auto; width: 46%; max-width: 180px; }
+
+  /* 02 · step titles fit, model picks sit under the answer text */
+  .stepper { gap: .35rem; }
+  .step { padding: .55rem .55rem .6rem; }
+  .step .t { font-size: 1.02rem; }
+  .opt { flex-wrap: wrap; row-gap: .35rem; }
+  .opt .pick-tag { margin-left: 2.1rem; }
+}
