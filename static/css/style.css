@@ -1060,3 +1060,11 @@ h2.sec-title::after { background: var(--rule-2) !important; height: 1.5px; width
 
 .art-hero { top: 40px; width: 240px; }
 .art-hero.l { left: calc(50% - 700px); } .art-hero.r { right: calc(50% - 700px); }
+
+/* Paper button: light emerald instead of black */
+.btn-primary { background: var(--accent-lt); color: var(--accent); border-color: #a6e3d2; }
+.btn-primary:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Paper button: plain, same as the other outline buttons */
+.btn-primary { background: transparent; color: var(--ink); border-color: var(--rule-2); }
+.btn-primary:hover { background: var(--bg-soft); color: var(--ink); border-color: var(--ink-3); }
