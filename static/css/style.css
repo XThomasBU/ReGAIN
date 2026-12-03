@@ -1286,3 +1286,73 @@ h2.sec-title::after { background: var(--rule-2) !important; height: 1.5px; width
 /* Paper button: arXiv logo as the icon; TL;DR write-up a little wider */
 .ax-img { height: 1.15em; vertical-align: middle; margin: 0 .05em 0 -.1em; }
 .fl-sum { max-width: 720px; }
+
+/* ① Restore it: CKA per layer, before vs after ReGAIN (explainer-style) */
+.cka-chart { margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px dashed var(--rule-2); }
+.cka-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.cka-chart .cg { stroke: rgba(26,23,20,.07); stroke-width: 1; }
+.cka-chart .cy { font: 500 9px var(--sans); fill: var(--ink-3); text-anchor: end; }
+.cka-chart .cx { font: 500 9.5px var(--sans); fill: var(--ink-3); }
+.cka-chart .cx.end { text-anchor: end; }
+.cka-chart .cband { fill: var(--seen-lt); }
+.cka-chart .cband-t { font: 600 9px var(--sans); fill: var(--seen); text-anchor: middle; letter-spacing: .02em; }
+.cka-chart .cbase { fill: none; stroke: #b9b2a9; stroke-width: 2; stroke-dasharray: 4 4; stroke-linecap: round; }
+.cka-chart .cours { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cka-chart .carea { fill: url(#ckaFill); }
+.cka-chart .cdot.b { fill: #fff; stroke: #9c958c; stroke-width: 2; }
+.cka-chart .cdot.o { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+.cka-chart .cbadge rect { fill: var(--accent); }
+.cka-chart .cbadge text { font: 700 10px var(--sans); fill: #fff; text-anchor: middle; }
+.cka-chart .cend { font: 600 9.5px var(--sans); text-anchor: end; }
+.cka-chart .cend.o { fill: var(--accent); } .cka-chart .cend.b { fill: #9c958c; }
+.cka-chart figcaption { margin-top: .35rem; font-size: .68rem; color: var(--ink-3); text-align: center; }
+/* draw the green line in when the card appears */
+@media (prefers-reduced-motion: no-preference) {
+  .m-card .cka-chart .cours { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s cubic-bezier(.3,.6,.2,1) .2s; }
+  .m-card.in .cka-chart .cours { stroke-dashoffset: 0; }
+  .m-card .cka-chart .carea, .m-card .cka-chart .cdot.o, .m-card .cka-chart .cbadge { opacity: 0; transition: opacity .6s ease 1.3s; }
+  .m-card.in .cka-chart .carea, .m-card.in .cka-chart .cdot.o, .m-card.in .cka-chart .cbadge { opacity: 1; }
+}
+
+/* SFT card: ReGAIN panel without gradient, just a green outline */
+.sft-p.ours { background: var(--paper); border: 1.5px solid var(--accent); }
+
+/* probe card: linear-probe illustration above the numbers */
+.probe-vis { margin: 0 0 .9rem; }
+.probe-vis svg { width: 100%; height: auto; display: block; }
+.probe-vis .pv-bg { fill: var(--paper); stroke: var(--rule); }
+.probe-vis .pp.a { fill: #f0a23b; opacity: .85; }
+.probe-vis .pp.b { fill: #8b6fd6; opacity: .85; }
+.probe-vis .pv-line { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linecap: round; }
+.probe-vis .pv-tag { font: italic 400 9.5px var(--sans); fill: var(--ink-3); text-anchor: end; }
+.probe-vis figcaption { display: flex; gap: 1rem; justify-content: center; margin-top: .45rem; font-size: .72rem; font-weight: 600; }
+.probe-vis figcaption span { display: inline-flex; align-items: center; gap: .35rem; }
+.probe-vis figcaption span:first-child { color: #c97f10; } .probe-vis figcaption span:last-child { color: #6d52c0; }
+.probe-vis figcaption i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.probe-vis figcaption i.a { background: #f0a23b; } .probe-vis figcaption i.b { background: #8b6fd6; }
+
+/* linear-probe illustration (rebuilt from the explainer frame) */
+.probe-vis .pv-bg { fill: var(--paper); stroke: var(--rule-2); stroke-width: 1.2; }
+.probe-vis .pv-k { fill: var(--ink); }
+.probe-vis .pv-title { font: 600 10.5px var(--sans); fill: var(--ink-2); }
+.probe-vis .pv-chip { fill: var(--accent-lt); }
+.probe-vis .pv-chip-t { font: 700 10.5px var(--sans); fill: var(--accent); text-anchor: middle; }
+.probe-vis .pv-line { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: none; }
+.probe-vis .pp.a { fill: #f0a23b; opacity: .92; }
+.probe-vis .pp.b { fill: #8b6fd6; opacity: .92; }
+.probe-vis .pv-leg { font: 700 10.5px var(--sans); }
+.probe-vis .pv-leg.a { fill: #e8901f; } .probe-vis .pv-leg.b { fill: #7a5ccc; }
+.probe-vis .pv-tag { font: 400 9.5px var(--sans); fill: var(--ink-3); text-anchor: end; font-style: normal; }
+.probe-vis { max-width: 300px; margin: 0 auto .9rem; }
+
+/* compact probe illustration */
+.probe-vis { max-width: 220px; margin: 0 auto .7rem; }
+
+/* probe illustration: wide + readable */
+.probe-vis { max-width: 400px; width: 100%; margin: 0 auto .8rem; }
+.probe-vis .pv-title { font-size: 13px; }
+.probe-vis .pv-leg { font-size: 13px; }
+.probe-vis .pv-tag { font-size: 11.5px; }
+
+/* SFT card: subtle, minimal outline for the ReGAIN panel */
+.sft-p.ours { border: 1px solid #b7e4d6; }
