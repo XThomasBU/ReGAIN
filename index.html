@@ -26,6 +26,7 @@
     <div class="topnav-links">
       <a href="#video">Video</a>
       <a href="#story">Overview</a>
+      <a href="#tldr">TL;DR</a>
       <a href="#analysis">Finding</a>
       <a href="#method">Method</a>
       <a href="#results">Results</a>
@@ -66,18 +67,14 @@
     </p>
 
     <div class="hero-links anim anim-d3">
-      <a href="static/files/ReGAIN_Full_Paper.pdf" target="_blank" rel="noopener" class="btn btn-primary">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
-        Paper (PDF)
+      <a href="https://arxiv.org/abs/2612.03034" target="_blank" rel="noopener" class="btn btn-primary">
+        <img class="ax-img" src="static/images/arxiv-logo.svg" alt="arXiv">
+        Paper
       </a>
       <a href="#video" class="btn btn-outline">
         <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
         Video
       </a>
-      <span class="btn btn-soon" title="Coming soon">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        arXiv <small>soon</small>
-      </span>
       <span class="btn btn-soon" title="Coming soon">
         <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
         Code <small>soon</small>
@@ -187,14 +184,36 @@
 
 <div class="frame-div" aria-hidden="true"></div>
 
-<!-- ============ abstract ============ -->
-<section>
-  <div class="wrap center">
-    <h2 class="sec-title sm">Abstract</h2>
-    <div class="abstract-body reveal">
-      <p>Shown two videos with the same content but different temporal structure, Multimodal LLMs (MLLMs) struggle to tell them apart. Motivated by the <strong>Platonic Representation Hypothesis</strong>, we ask whether the temporal information captured by the vision encoder is preserved through all layers of the language decoder. We measure the alignment between the visual representations of the MLLM's vision encoder and its language decoder, and find that the alignment is weak, especially in the decoder's middle layers.</p>
-      <p>We then test whether increasing this alignment improves temporal reasoning, and propose <strong>ReGAIN</strong>, a self-supervised fine-tuning method that requires no architectural changes. Across six MLLMs, it yields gains of up to <strong>+7.2%</strong> on the TimeBlind benchmark and an average gain of <strong>+4.4%</strong> across five benchmarks on Molmo2-4B. Without using any labels, it nearly doubles the gains of supervised fine-tuning on the same videos, and further improves models already post-trained for temporal understanding. These results suggest that the Platonic Representation Hypothesis can be a practical lever for improving reasoning in MLLMs.</p>
+<!-- ============ visual TL;DR ============ -->
+<section id="tldr">
+  <div class="wrap-wide">
+    <p class="kicker">TL;DR</p>
+    <h2 class="sec-title">The paper in <em>one</em> picture</h2>
+
+    <div class="flow reveal">
+      <div class="fl-st vid">
+        <div class="fl-film"><img src="static/images/frames16/f00.jpg" alt=""><img src="static/images/frames16/f05.jpg" alt=""><img src="static/images/frames16/f09.jpg" alt=""><img src="static/images/frames16/f15.jpg" alt=""></div>
+        <b>A video</b><p>frames in order</p>
+      </div>
+      <span class="fl-arrow" aria-hidden="true"><svg viewBox="0 0 40 14"><path d="M1 7h34M29 1.5l6 5.5-6 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="fl-st seen">
+        <img src="static/images/gram/vision.png" alt="Gram matrix of the vision encoder">
+        <b class="c-seen">Seen</b><p>the vision encoder keeps how frames relate</p>
+      </div>
+      <span class="fl-arrow" aria-hidden="true"><svg viewBox="0 0 40 14"><path d="M1 7h34M29 1.5l6 5.5-6 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="fl-st forgot">
+        <img src="static/images/gram/frozen.png" alt="Gram matrix inside the LLM, baseline">
+        <b class="c-forgot">Forgotten</b><p>inside the LLM, the structure is lost</p>
+      </div>
+      <span class="fl-arrow fix" aria-hidden="true"><em>ReGAIN</em><svg viewBox="0 0 40 14"><path d="M1 7h34M29 1.5l6 5.5-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><small>no labels</small></span>
+      <div class="fl-st regain">
+        <img src="static/images/gram/regain.png" alt="Gram matrix inside the LLM after ReGAIN">
+        <b class="c-regain">Regained</b><p>pulled back toward the vision encoder</p>
+      </div>
     </div>
+    <p class="fl-sum"><b>Problem.</b> MLLMs often can't tell the order of events in a video.
+      <b>Why.</b> The vision encoder captures how frames relate; the LLM partly loses it.
+      <b>Fix.</b> ReGAIN re-aligns the LLM with its own vision encoder and makes it care about frame order, using no labels.</p>
   </div>
 </section>
 
@@ -258,15 +277,7 @@
 
     <div class="finding-row reveal">
       <div>
-        <div class="tabs" data-tabs="cka">
-          <button class="tab on" data-t="layers">Across LLM layers</button>
-          <button class="tab" data-t="imgvid">Videos vs. images</button>
-        </div>
-        <div class="tab-panel on" data-p="cka:layers">
-          <div class="figure-wrap" style="margin-top:1rem"><div class="fig-card"><img class="zoomable" src="static/images/cka_by_layer.png" alt="CKA between the vision encoder and each LLM layer, for four MLLMs" loading="lazy"></div>
-            <p class="figure-cap"><strong>CKA per LLM layer</strong> · 1,000 held-out videos</p></div>
-        </div>
-        <div class="tab-panel" data-p="cka:imgvid">
+        <div class="iv-panel">
           <div class="iv-set">
             <div class="iv-card vid">
               <span class="iv-k">Video</span>
@@ -412,15 +423,16 @@
 <section id="insights">
   <div class="wrap-wide">
     <p class="kicker">Analysis</p>
-    <h2 class="sec-title">What makes it <em>work</em>?</h2>
-    <p class="sec-lede">Molmo2-4B · gains in TimeBlind I-Acc and Vinoground Group.</p>
+    <h2 class="sec-title">Better <em>without</em> labels</h2>
+    <p class="sec-lede">Beats supervised fine-tuning on the same videos, and makes the order of events readable inside the LLM. (Molmo2-4B)</p>
 
     <div class="ana-grid">
       <div class="card span2 sft reveal">
-        <p class="q-head">Is it just more data? <em>No.</em></p>
+        <p class="q-head">How do we compare to standard <em>SFT</em>?</p>
+        <p class="sft-sub">Same training videos. SFT trains on the ground-truth answer; ReGAIN never sees the questions or labels.</p>
         <div class="sft-grid">
           <div class="sft-p sup">
-            <div class="sft-k"><i></i>Supervised fine-tuning</div>
+            <div class="sft-k"><i></i>Supervised fine-tuning <span class="sft-lab">with labels</span></div>
             <div class="sft-row">
               <div class="sft-vid"><video src="static/videos/cia_open_fridge.mp4" poster="static/images/cia_open_fridge.jpg" autoplay muted loop playsinline preload="metadata"></video><span>training video</span></div>
               <div class="sft-qa">
@@ -451,20 +463,6 @@
             <div class="sft-gain"><div><b>+6.8</b><span>TimeBlind I-Acc</span></div><div><b>+6.4</b><span>Vinoground Group</span></div><em class="sft-x">1.9×</em></div>
           </div>
         </div>
-      </div>
-
-      <div class="card span2 reveal">
-        <div class="ab-head">
-          <div class="tabs" id="abTabs">
-            <button class="tab on" data-ab="data">Labels vs. no labels</button>
-            <button class="tab" data-ab="obj">Both objectives?</button>
-            <button class="tab" data-ab="ref">Which reference?</button>
-            <button class="tab" data-ab="layers">Which layers?</button>
-          </div>
-          <div class="bar-legend"><span><i style="background:var(--accent)"></i>TimeBlind I-Acc</span><span><i style="background:var(--sand)"></i>Vinoground Group</span></div>
-        </div>
-        <div class="bars" id="abBars"></div>
-        <p class="ab-note" id="abNote"></p>
       </div>
 
       <div class="card span2 probe reveal">
@@ -502,27 +500,11 @@
               <div><span>SSv2</span><b>77.0 → 85.0</b></div>
               <div><span>Charades</span><b>63.9 → 70.7</b></div>
             </div>
-            <p class="probe-cap">Linear-probe accuracy at layer 21, before → after ReGAIN</p>
-            <img class="zoomable" src="static/images/linear_probe.png" alt="Linear probe accuracy per LLM layer" loading="lazy">
+            <p class="probe-cap">How well a simple probe on layer 21 tells each action from its reverse, before → after ReGAIN</p>
           </div>
         </div>
       </div>
 
-      <div class="card span2 vi reveal">
-        <p class="q-head">Biggest gains on <em>temporal</em> questions and short videos</p>
-        <p>Temporal questions: <strong>17.6 → 25.7</strong></p>
-        <img class="zoomable" src="static/images/video_index_native.png" alt="Video-Index accuracy by category and duration" loading="lazy">
-      </div>
-
-      <div class="card span2 reveal">
-        <p class="q-head">General understanding is <em>preserved</em></p>
-        
-        <div class="keep">
-          <div><div class="bm">Video-MME</div><div class="vals">70.0<span class="arrow">→</span>69.9</div><div class="d">−0.1</div></div>
-          <div><div class="bm">MMMU</div><div class="vals">51.1<span class="arrow">→</span>51.0</div><div class="d">−0.1</div></div>
-          <div><div class="bm">DREAM-1K F1</div><div class="vals">26.2<span class="arrow">→</span>26.5</div><div class="d c-regain">+0.3</div></div>
-        </div>
-      </div>
     </div>
   </div>
 </section>

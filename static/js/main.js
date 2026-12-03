@@ -394,8 +394,8 @@
   $$('#abTabs .tab').forEach(b => b.addEventListener('click', () => {
     $$('#abTabs .tab').forEach(x => x.classList.toggle('on', x === b)); drawAb(b.dataset.ab);
   }));
-  const abIO = new IntersectionObserver(es => { if (es[0].isIntersecting) { drawAb('data'); abIO.disconnect(); } }, { threshold: .3 });
-  abIO.observe($('#abBars'));
+  const abIO = new IntersectionObserver(es => { if (es[0].isIntersecting) { drawAb('obj'); abIO.disconnect(); } }, { threshold: .3 });
+  if ($('#abBars')) abIO.observe($('#abBars'));
 
   /* ---------- grounding timelines ---------- */
   const GROUND = [
