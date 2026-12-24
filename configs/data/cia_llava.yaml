@@ -1,0 +1,10 @@
+# Training data: 26,984 Chirality in Action (CiA) clips (Charades segments and SSv2 videos) + 25,070 LLaVA-Video-178K videos.
+# Videos: data/README.md (download, then build). Only the videos are used, never their labels or captions.
+data:
+  name: cia_llava
+  train: ${REGAIN_REPO}/assets/splits/cia_llava.json
+  train_root: ${DATA_ROOT}/videos
+  val: ${REGAIN_REPO}/assets/splits/cia_val200.json          # 200 held-out CiA clips, logged during training
+  val_root: ${DATA_ROOT}/videos/cia
+  exclude: ${REGAIN_REPO}/assets/splits/cia_heldout_exclude.json
+  captions: ${DATA_ROOT}/captions/{model}.json   # the baseline model's captions, keyed by clip id

@@ -1,0 +1,18 @@
+# Where jobs run (SCHEDULER in .env): local = in the foreground on this machine's GPUs (the default), sge = SGE batch jobs
+# with the resources below (adapt them to your cluster).
+cluster:
+  scheduler: ${SCHEDULER:-local}
+  project: ${SGE_PROJECT:-}
+  conda_setup: ${CONDA_SETUP:-}
+  train:
+    h_rt: "11:30:00"
+    gpus: 8                     # also the default --gpus of local training
+    gpu_c: "8.0"
+    omp: 10
+    chain: 5                    # SGE: resume jobs per run
+  captions:                     # one captioning shard
+    h_rt: "08:00:00"
+    gpus: 1
+    gpu_c: "8.0"
+    gpu_memory: 48G
+    omp: 4

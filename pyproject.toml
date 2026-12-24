@@ -1,0 +1,14 @@
+[project]
+name = "regain"
+version = "0.1.0"
+description = "ReGAIN: label-free temporal structure recovery in MLLMs (Molmo2-4B reproduction)"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+# The runtime (torch, transformers, peft, av, ...) comes from envs/molmo2.yml.
+dependencies = ["pyyaml", "safetensors"]
+
+[tool.setuptools.packages.find]
+include = ["regain*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

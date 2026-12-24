@@ -1,0 +1,14 @@
+# Molmo2-4B: SigLIP 2 vision encoder + connector (frozen), 36-layer LLM with LoRA.
+model:
+  name: molmo2_4b
+  hf_id: allenai/Molmo2-4B
+  revision: 042abfa7a38879a376cec03d949eff0aefaa0600
+  env: molmo2
+  num_frames: 16                # 2 fps, at most 16 (Molmo2's sampler)
+  attn: sdpa
+  lora:
+    layers: 0-34                # every LLM layer before the final-token layer (order.layer)
+    targets: [self_attn.att_proj, self_attn.attn_out, mlp.ff_proj, mlp.ff_out]   # all linear projections
+    rank: 16
+    alpha: 64
+    dropout: 0.05

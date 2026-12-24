@@ -1,0 +1,35 @@
+# The ReGAIN objective and training schedule for Molmo2-4B (paper Sec. 4-5, Table E.1).
+# Layer indices are 0-based; the paper counts from 1 (layers 19-21 here = 20-22 there).
+method:
+  align:                        # alignment loss: debiased CKA(LLM visual tokens, vision encoder features), averaged per frame and standardized
+    layers: [19, 20, 21]        # the baseline's lowest-CKA layer (20) +-1
+    target:                     # alignment target per layer = min(cap, baseline CKA + margin), measured during step 1
+      margin: 0.20
+      cap: 0.95
+    weight: 3.0
+  order:                        # order loss: InfoNCE on the final token (last prompt token, input of `layer`)
+    layer: 35                   # read at the input of the last decoder layer (Molmo2-4B's LLM has 36)
+    transforms: [reverse, shuffle]  # negatives; the positive view drops one random frame
+    k: 2                        # both negatives for every clip
+    tau: 0.1
+    weight: 1.0
+  kl_weight: 1.0                # KL(live || baseline) on the baseline model's own captions
+  caption_prompt: "In one short sentence, describe what is happening in this video."
+  caption_max_tokens: 100
+  min_steps: 6                  # clips with fewer frames are skipped
+
+train:
+  epochs: 2                     # 203 optimizer steps
+  micro_batch: 4                # clips per GPU per forward
+  grad_accum: 16                # 4 clips x 8 GPUs x 16 = 512 clips per optimizer step (keep the product at 512)
+  lr: 1.0e-5
+  weight_decay: 0.05            # AdamW
+  max_grad_norm: 1.0
+  warmup_ratio: 0.1             # linear warmup over 10% of the steps, then cosine decay
+  seed: 42
+  save_every: 22                # checkpoint + held-out validation every N steps, and at the end
+  save_steps: []                # extra checkpoint steps
+  log_every: 1
+  max_steps: 0                  # 0 = the full schedule
+  workers: 2
+  val_limit: 0                  # 0 = all validation clips
